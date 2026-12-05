@@ -1,5 +1,7 @@
 # Click Task Factory — Innodata AI Hackathon (Track 1)
 
+**Team `HVM7388`** · Harsh Vardhan Maurya (Leader), Nishant Singh, Hemansh Verma, Priyanshu Gupta
+
 Automated Harbor `v0.25.x` coding task factory targeting **`pallets/click`** (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
 
 ## Quick Start
