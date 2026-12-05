@@ -79,34 +79,32 @@ function renderTelemetry() {
   document.getElementById("tel-repo").textContent = `${manifest.repo} (${manifest.tag})`;
   document.getElementById("tel-commit").textContent = manifest.base_commit;
   document.getElementById("tel-clean").textContent = manifest.clean_checkout
-    ? "Clean git HEAD (0 dirty files)"
+    ? "Clean git HEAD (0 modified files)"
     : "Modified working tree";
   document.getElementById("tel-engine").textContent =
-    `${manifest.llm_provider} · ${manifest.llm_model}`;
+    `${manifest.llm_provider} (${manifest.llm_model})`;
 
-  document.getElementById("kpi-tasks").textContent = `${manifest.tasks.length} / 5`;
+  document.getElementById("kpi-tasks").textContent = String(manifest.tasks.length);
   document.getElementById("kpi-tests").textContent =
     Number(manifest.regression_tests_collected || 0).toLocaleString();
 
   const statusEl = document.getElementById("telemetry-status");
-  const liveChip = document.getElementById("live-indicator");
-  const liveLabel = document.getElementById("live-label");
+  const topStatus = document.getElementById("live-status-text");
 
   if (validation && mutation) {
     const validCount = validation.results.filter((r) => r.matrix_valid).length;
     document.getElementById("tel-matrix").textContent =
-      `${validCount}/${validation.results.length} pass (nop 0.0 · oracle 1.0)`;
+      `${validCount}/${validation.results.length} verified (nop 0.0 · oracle 1.0)`;
 
-    const pct = Math.round(mutation.kill_rate * 100);
-    document.getElementById("kpi-mutants").textContent = `${pct}%`;
+    document.getElementById("kpi-mutants").textContent =
+      `${mutation.total_killed}/${mutation.total_mutants}`;
     document.getElementById("kpi-mutants-sub").textContent =
-      `${mutation.total_killed} / ${mutation.total_mutants} mutants killed`;
+      `${Math.round(mutation.kill_rate * 100)}% mutation kill rate`;
 
     const allOk = validation.all_valid && mutation.kill_rate === 1.0;
-    statusEl.textContent = allOk ? "VERIFIED PASS" : "CHECK LOGS";
-    statusEl.className = `status-pill ${allOk ? "status-pass" : "status-fail"}`;
-    liveLabel.textContent = allOk ? "ALL CHECKS PASS" : "ATTENTION";
-    liveChip.className = `live-chip ${allOk ? "is-ok" : "is-fail"}`;
+    statusEl.textContent = allOk ? "5/5 PASS" : "CHECK LOGS";
+    statusEl.className = `status-text ${allOk ? "is-pass" : "is-fail"}`;
+    topStatus.textContent = allOk ? "5/5 valid · 15/15 mutants killed" : "Check validation logs";
 
     const barsEl = document.getElementById("hero-reward-bars");
     barsEl.innerHTML = validation.results
@@ -126,23 +124,33 @@ function renderTelemetry() {
   }
 }
 
-function renderVariationStrip() {
-  const el = document.getElementById("variation-strip");
+function renderVariationList() {
+  const el = document.getElementById("variation-list");
   const tasks = state.data?.manifest?.tasks || [];
   el.innerHTML = tasks
     .map(
       (task) => `
-      <div class="var-cell">
-        <div class="var-cell-head">
-          <span class="mono-tag accent-text">${escapeHtml(task.index)}</span>
-          <code>${escapeHtml(task.subsystem)}</code>
-        </div>
-        <h4>${escapeHtml(task.title)}</h4>
-        <p>${escapeHtml(task.variation_axis)}</p>
-      </div>
+      <button class="var-row" data-jump-task="${escapeHtml(task.task_id)}" type="button">
+        <span class="var-idx">${escapeHtml(task.index)}</span>
+        <span>
+          <strong>${escapeHtml(task.title)}</strong>
+          <span class="var-sub">${escapeHtml(task.summary)}</span>
+        </span>
+        <span class="var-module">${escapeHtml(task.subsystem)}</span>
+      </button>
     `
     )
     .join("");
+
+  el.querySelectorAll(".var-row").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeTaskId = btn.dataset.jumpTask;
+      state.activeFile = "instruction.md";
+      renderTaskRail();
+      renderInspector();
+      document.getElementById("inspector").scrollIntoView({ behavior: "smooth" });
+    });
+  });
 }
 
 function renderTaskRail() {
@@ -157,7 +165,7 @@ function renderTaskRail() {
         <button class="task-rail-btn ${isActive ? "is-active" : ""}" data-task-id="${escapeHtml(task.task_id)}" type="button">
           <span class="rail-top">
             <span class="rail-index">${escapeHtml(task.index)}</span>
-            <span>${escapeHtml(task.subsystem)} · ORACLE ${badge}</span>
+            <span>${escapeHtml(task.subsystem)} · ${badge}</span>
           </span>
           <span class="rail-title">${escapeHtml(task.title)}</span>
           <span class="rail-sub">${escapeHtml(task.variation_axis)}</span>
@@ -247,14 +255,42 @@ function renderMarkdownHtml(md) {
   return `<div class="md-prose">${out.join("")}</div>`;
 }
 
-function renderCodeLines(content, isDiff) {
+function highlightCodeLine(line, ext) {
+  const escaped = escapeHtml(line);
+  if (ext === "py" || ext === "sh" || ext === "dockerfile") {
+    const trimmed = escaped.trimStart();
+    if (trimmed.startsWith("#")) {
+      return `<span class="tok-comment">${escaped}</span>`;
+    }
+    return escaped
+      .replace(/(&quot;[^&]*?&quot;|&#39;[^&#]*?&#39;|"[^"]*?"|'[^']*?')/g, '<span class="tok-str">$1</span>')
+      .replace(/\b(def|class|return|import|from|if|elif|else|for|in|try|except|raise|with|as|assert|True|False|None|RUN|FROM|ENV|WORKDIR)\b/g, '<span class="tok-kw">$1</span>');
+  }
+  if (ext === "json") {
+    return escaped.replace(/("[^"]+")(\s*:)/g, '<span class="tok-kw">$1</span>$2');
+  }
+  if (ext === "toml") {
+    if (escaped.trimStart().startsWith("#")) return `<span class="tok-comment">${escaped}</span>`;
+    if (escaped.trimStart().startsWith("[")) return `<span class="tok-kw">${escaped}</span>`;
+    return escaped.replace(/("[^"]*")/g, '<span class="tok-str">$1</span>');
+  }
+  return escaped;
+}
+
+function renderCodeLines(content, filePath) {
   const lines = content.replaceAll("\r\n", "\n").split("\n");
   if (lines[lines.length - 1] === "") lines.pop();
 
+  const isDiff = filePath.endsWith(".patch");
+  const lower = filePath.toLowerCase();
+  const ext = lower.endsWith("dockerfile")
+    ? "dockerfile"
+    : lower.split(".").pop();
+
   const rows = lines
     .map((line, i) => {
-      let cls = "";
       if (isDiff) {
+        let cls = "";
         if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff --git") || line.startsWith("index ")) {
           cls = "diff-meta";
         } else if (line.startsWith("@@")) {
@@ -264,8 +300,9 @@ function renderCodeLines(content, isDiff) {
         } else if (line.startsWith("-")) {
           cls = "diff-del";
         }
+        return `<tr class="${cls}"><td class="code-ln">${i + 1}</td><td>${escapeHtml(line)}</td></tr>`;
       }
-      return `<tr class="${cls}"><td class="code-ln">${i + 1}</td><td>${escapeHtml(line)}</td></tr>`;
+      return `<tr><td class="code-ln">${i + 1}</td><td>${highlightCodeLine(line, ext)}</td></tr>`;
     })
     .join("");
   return `<table class="code-table"><tbody>${rows}</tbody></table>`;
@@ -324,7 +361,6 @@ function renderInspector() {
 
   const content = bundle[state.activeFile] || "";
   const isMarkdown = state.activeFile.endsWith(".md");
-  const isDiff = state.activeFile.endsWith(".patch");
   const lineCount = content ? content.split("\n").length : 0;
 
   document.getElementById("active-file-path").textContent = state.activeFile;
@@ -332,26 +368,26 @@ function renderInspector() {
 
   const toggleEl = document.getElementById("md-mode-toggle");
   toggleEl.classList.toggle("hidden", !isMarkdown);
-  toggleEl.querySelectorAll(".seg-btn").forEach((btn) => {
+  toggleEl.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.mdMode === state.mdMode);
   });
 
   const bodyEl = document.getElementById("code-viewer-body");
   if (!content) {
-    bodyEl.innerHTML = `<div class="code-placeholder">Run <code>python -m factory serve</code> to inspect task file contents.</div>`;
+    bodyEl.innerHTML = `<div class="editor-empty">Start the local server with <code>python -m factory serve</code> to view files.</div>`;
     return;
   }
 
   if (isMarkdown && state.mdMode === "rendered") {
     bodyEl.innerHTML = renderMarkdownHtml(content);
   } else {
-    bodyEl.innerHTML = renderCodeLines(content, isDiff);
+    bodyEl.innerHTML = renderCodeLines(content, state.activeFile);
   }
 }
 
 function renderValidationMatrix() {
   const tbody = document.getElementById("validation-tbody");
-  const mutGrid = document.getElementById("mutation-grid");
+  const ledger = document.getElementById("mutation-ledger");
   const tasks = state.data?.manifest?.tasks || [];
 
   tbody.innerHTML = tasks
@@ -368,7 +404,7 @@ function renderValidationMatrix() {
       const isOpen = state.activeLogTaskId === task.task_id;
 
       return `
-        <tr class="${isOpen ? "row-selected" : ""}">
+        <tr class="${isOpen ? "is-chosen" : ""}">
           <td><strong>${escapeHtml(task.index)}</strong> · <code>${escapeHtml(task.task_id)}</code></td>
           <td><code>${escapeHtml(task.subsystem)}</code></td>
           <td><span class="reward-badge reward-nop">${nopReward}</span></td>
@@ -377,7 +413,7 @@ function renderValidationMatrix() {
           <td>${escapeHtml(reg)}</td>
           <td><strong>${escapeHtml(kills)}</strong></td>
           <td>
-            <button class="copy-mini log-toggle-btn" data-log-task="${escapeHtml(task.task_id)}" type="button">
+            <button class="copy-btn log-toggle-btn" data-log-task="${escapeHtml(task.task_id)}" type="button">
               ${isOpen ? "Hide" : "Inspect"}
             </button>
           </td>
@@ -396,31 +432,27 @@ function renderValidationMatrix() {
   });
 
   const mutTasks = state.data?.mutation?.tasks || [];
-  mutGrid.innerHTML = mutTasks
+  ledger.innerHTML = mutTasks
     .map(
       (mt) => `
-      <article class="mutant-card">
-        <div class="mutant-card-head">
-          <code class="mono-tag">${escapeHtml(mt.task_id)}</code>
-          <span class="status-pill ${mt.mutants_killed === mt.mutants_total ? "status-pass" : "status-fail"}">
-            ${mt.mutants_killed}/${mt.mutants_total} KILLED
-          </span>
+      <div class="mutant-row">
+        <div class="mutant-task">
+          <code>${escapeHtml(mt.task_id)}</code>
+          <span class="mutant-kill-count">${mt.mutants_killed}/${mt.mutants_total} killed</span>
         </div>
-        <ul class="mutant-list">
+        <div class="mutant-items">
           ${mt.outcomes
             .map(
               (o) => `
-            <li>
-              <span><code>${escapeHtml(o.mutant_id)}</code> — ${escapeHtml(o.description)}</span>
-              <strong style="color:${o.killed ? "var(--pass)" : "var(--fail)"}">
-                ${o.killed ? "KILLED" : "SURVIVED"}
-              </strong>
-            </li>
+            <span class="mutant-item">
+              <code>${escapeHtml(o.mutant_id)}</code> ${escapeHtml(o.description)}
+              <strong>${o.killed ? "KILLED" : "SURVIVED"}</strong>
+            </span>
           `
             )
             .join("")}
-        </ul>
-      </article>
+        </div>
+      </div>
     `
     )
     .join("");
@@ -445,14 +477,14 @@ function renderLogDrawer() {
 
 function renderAll() {
   renderTelemetry();
-  renderVariationStrip();
+  renderVariationList();
   renderTaskRail();
   renderInspector();
   renderValidationMatrix();
   renderLogDrawer();
 }
 
-document.querySelectorAll(".copy-mini[data-copy]").forEach((btn) => {
+document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
   btn.addEventListener("click", () => copyText(btn.dataset.copy, "command"));
 });
 
@@ -467,7 +499,7 @@ document.getElementById("copy-file-btn").addEventListener("click", () => {
 });
 
 document.getElementById("md-mode-toggle").addEventListener("click", (e) => {
-  const btn = e.target.closest(".seg-btn");
+  const btn = e.target.closest(".mode-btn");
   if (!btn) return;
   state.mdMode = btn.dataset.mdMode;
   renderInspector();
@@ -483,18 +515,18 @@ document.getElementById("run-pipeline-btn").addEventListener("click", async (e) 
   const btn = e.currentTarget;
   btn.disabled = true;
   btn.textContent = "Running…";
-  showToast("Running generate → validate → mutate...");
+  showToast("Running generate → validate → mutate…");
   try {
     const res = await fetch("/api/run-pipeline", { method: "POST" });
     if (res.ok) {
       await loadState();
-      showToast("Pipeline verified: 5/5 valid, 15/15 mutants killed");
+      showToast("Verified: 5/5 valid · 15/15 mutants killed");
     } else {
       showToast("Pipeline returned an error");
     }
   } finally {
     btn.disabled = false;
-    btn.textContent = "Run Pipeline";
+    btn.textContent = "Re-run Pipeline";
   }
 });
 

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Click Task Factory — Harbor 0.25.x Coding Benchmark Workbench</title>
+  <title>click-factory — Harbor 0.25.x Task Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -16,328 +16,252 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#" class="brand-lockup">
-        <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-          <rect x="0.75" y="0.75" width="24.5" height="24.5" stroke="#18181B" stroke-width="1.5" />
-          <line x1="13" y1="1" x2="13" y2="25" stroke="#E4E4E7" stroke-width="1" />
-          <line x1="1" y1="13" x2="25" y2="13" stroke="#E4E4E7" stroke-width="1" />
-          <rect x="4" y="4" width="6" height="6" fill="#18181B" />
-          <rect x="16" y="16" width="6" height="6" fill="#D9480F" />
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="20" height="20" stroke="#18181B" stroke-width="1.5" />
+          <line x1="1" y1="8" x2="21" y2="8" stroke="#18181B" stroke-width="1.2" />
+          <line x1="8" y1="8" x2="8" y2="21" stroke="#18181B" stroke-width="1.2" />
+          <rect x="12" y="12" width="6" height="6" fill="#D9480F" />
         </svg>
-        <div>
-          <span class="brand-name">CLICK // TASK FACTORY</span>
-          <span class="brand-sub">INNODATA · HARBOR 0.25.X · TRACK 01</span>
-        </div>
+        <span class="brand-name">click-factory</span>
+        <span class="brand-tag">harbor 0.25.x</span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Primary sections">
-        <a href="#architecture">01 Architecture</a>
-        <a href="#inspector">02 Package Inspector</a>
-        <a href="#validation">03 Validation &amp; Mutants</a>
-        <a href="#deliverables">04 Deliverables</a>
+      <nav class="topbar-nav" aria-label="Page sections">
+        <a href="#rationale">01 Rationale</a>
+        <a href="#inspector">02 Packages</a>
+        <a href="#validation">03 Validation</a>
+        <a href="#deliverables">04 Submission</a>
       </nav>
 
       <div class="topbar-actions">
-        <span id="live-indicator" class="live-chip">
-          <span class="live-dot"></span>
-          <span id="live-label">LOADING</span>
-        </span>
+        <span id="live-status-text" class="topbar-meta">Checking local state…</span>
         <button id="run-pipeline-btn" class="btn-primary" type="button">
-          Run Pipeline
+          Re-run Pipeline
         </button>
       </div>
     </div>
   </header>
 
   <main class="page-shell">
-    <!-- Editorial Split Broadsheet Hero -->
-    <section class="hero-grid">
-      <div class="hero-primary">
-        <div class="eyebrow-row">
-          <span class="mono-tag accent-outline">TRACK 01 · CODING TASK FACTORY</span>
-          <span class="mono-tag">PALLETS/CLICK · TAG 8.5.1</span>
-        </div>
-
-        <h1 class="hero-headline">
-          Five distinct feature tasks synthesized from one clean Click commit.
+    <!-- Asymmetric Editorial Masthead -->
+    <section class="hero-band">
+      <div class="hero-left">
+        <p class="hero-kicker">Innodata AI Hackathon · Track 1 · pallets/click @ 8.5.1</p>
+        <h1 class="hero-title">
+          Five feature tasks for <em>Click</em>, built and verified from one clean commit.
         </h1>
-
-        <p class="hero-lead">
-          An automated Python benchmark factory pinned to <code>pallets/click</code> commit
-          <code>cf19179e8e…</code>. It inspects the AST and <code>pytest</code> suite, emits five
-          non-overlapping Harbor <code>0.25.x</code> task packages, proves <code>nop = 0.0</code>
-          and <code>oracle = 1.0</code>, and verifies test sensitivity with 15 deliberate mutants.
+        <p class="hero-copy">
+          This pipeline starts from a clean checkout of <code>pallets/click</code>
+          (<code>cf19179e8e</code>), indexes its modules and <code>pytest</code> suite, emits five
+          Harbor <code>0.25.x</code> task folders across unrelated subsystems, and checks every
+          package against <code>nop</code>, <code>oracle</code>, and 15 injected code mutants.
         </p>
 
-        <div class="kpi-strip">
-          <div class="kpi-cell">
-            <span class="kpi-label">GENERATED PACKAGES</span>
-            <strong id="kpi-tasks" class="kpi-value">5 / 5</strong>
-            <span class="kpi-note">5 distinct Click subsystems</span>
+        <div class="spec-inline">
+          <div class="spec-stat">
+            <span class="spec-num" id="kpi-tasks">5</span>
+            <span class="spec-desc">Harbor packages emitted</span>
           </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">INDEXED TESTS</span>
-            <strong id="kpi-tests" class="kpi-value">2,459</strong>
-            <span class="kpi-note">Across 43 baseline test files</span>
+          <div class="spec-stat">
+            <span class="spec-num" id="kpi-tests">2,459</span>
+            <span class="spec-desc">Baseline pytest nodeids indexed</span>
           </div>
-          <div class="kpi-cell">
-            <span class="kpi-label">MUTATION KILL RATE</span>
-            <strong id="kpi-mutants" class="kpi-value">100%</strong>
-            <span id="kpi-mutants-sub" class="kpi-note">15 / 15 mutants caught</span>
-          </div>
-        </div>
-
-        <div class="cmd-strip">
-          <div class="cmd-row">
-            <span class="cmd-tag">FACTORY</span>
-            <code id="cmd-pipeline">python -m factory pipeline</code>
-            <button class="copy-mini" data-copy="python -m factory pipeline" type="button">Copy</button>
-          </div>
-          <div class="cmd-row">
-            <span class="cmd-tag">HARBOR</span>
-            <code id="cmd-harbor-hero">harbor run -p generated_tasks/click-01-duration-param-type -a oracle -k 1 -o out --no-delete -y</code>
-            <button class="copy-mini" data-copy="harbor run -p generated_tasks/click-01-duration-param-type -a oracle -k 1 -o out --no-delete -y" type="button">Copy</button>
+          <div class="spec-stat">
+            <span class="spec-num" id="kpi-mutants">15/15</span>
+            <span class="spec-desc" id="kpi-mutants-sub">Deliberate mutants caught</span>
           </div>
         </div>
       </div>
 
-      <aside class="telemetry-card" aria-label="Repository and verification telemetry">
-        <div class="telemetry-head">
-          <span class="mono-tag">BUILD &amp; VERIFICATION LEDGER</span>
-          <span id="telemetry-status" class="status-pill status-neutral">CHECKING</span>
+      <aside class="hero-ledger" aria-label="Build ledger">
+        <div class="ledger-bar">
+          <span class="mono-label">LOCAL VERIFICATION LEDGER</span>
+          <span id="telemetry-status" class="status-text">CHECKING</span>
         </div>
 
-        <dl class="telemetry-list">
-          <div class="telemetry-row">
-            <dt>REPOSITORY</dt>
+        <dl class="ledger-rows">
+          <div class="ledger-row">
+            <dt>Repository</dt>
             <dd id="tel-repo">pallets/click (8.5.1)</dd>
           </div>
-          <div class="telemetry-row">
-            <dt>BASE COMMIT</dt>
-            <dd class="commit-cell">
-              <code id="tel-commit" class="mono-val">cf19179e8e2fd54c601378cec9e0d21bb12b6fb1</code>
-            </dd>
+          <div class="ledger-row">
+            <dt>Base Commit</dt>
+            <dd><code id="tel-commit">cf19179e8e2fd54c601378cec9e0d21bb12b6fb1</code></dd>
           </div>
-          <div class="telemetry-row">
-            <dt>WORKING TREE</dt>
+          <div class="ledger-row">
+            <dt>Checkout</dt>
             <dd id="tel-clean">—</dd>
           </div>
-          <div class="telemetry-row">
-            <dt>VALIDATION MATRIX</dt>
+          <div class="ledger-row">
+            <dt>Matrix</dt>
             <dd id="tel-matrix">—</dd>
           </div>
-          <div class="telemetry-row">
-            <dt>SYNTHESIS ENGINE</dt>
+          <div class="ledger-row">
+            <dt>Generator</dt>
             <dd id="tel-engine">—</dd>
           </div>
         </dl>
 
-        <div class="reward-gauge-block">
-          <div class="gauge-head">
-            <span class="mono-tag">HARBOR REWARD PROFILE (NOP VS ORACLE)</span>
+        <div class="ledger-bars">
+          <div class="ledger-bars-head">
+            <span class="mono-label">REWARD BY TASK (NOP → ORACLE)</span>
             <span class="mono-val">0.0 → 1.0</span>
           </div>
-          <div id="hero-reward-bars" class="hero-reward-bars"></div>
+          <div id="hero-reward-bars" class="reward-bar-stack"></div>
+        </div>
+
+        <div class="ledger-cmd">
+          <code id="cmd-pipeline">python -m factory pipeline</code>
+          <button class="copy-btn" data-copy="python -m factory pipeline" type="button">Copy</button>
         </div>
       </aside>
     </section>
 
-    <!-- Section 01: Architecture & Repo Rationale -->
-    <section id="architecture" class="section-block">
-      <div class="section-head">
-        <span class="section-index">01</span>
-        <div>
-          <h2>Repository Selection &amp; Pipeline Schematic</h2>
-          <p class="section-sub">
-            Why <code>pallets/click</code> was selected from the three permitted repositories and how
-            each stage of the factory guarantees isolation, variation, and repeatability.
+    <!-- 01: Asymmetric Repo Choice + Interactive 5-Task Index -->
+    <section id="rationale" class="section-band">
+      <div class="section-grid">
+        <div class="col-rationale">
+          <span class="section-num">01 / REPOSITORY &amp; VARIATION</span>
+          <h2 class="section-title">Why <code>pallets/click</code> over <code>zod</code> or <code>jsoncpp</code></h2>
+          <p class="prose-muted">
+            All three permitted repositories work with Harbor, but <code>click</code> has the
+            shortest feedback loop inside Docker: editable install via <code>flit_core</code> takes
+            seconds, 2,350 baseline tests finish in ~12s, and <code>pyproject.toml</code> fails on
+            any Python warning. Its code is also cleanly split across types, option parsing, help
+            formatting, context defaults, and terminal prompts—making five non-overlapping features
+            natural.
           </p>
-        </div>
-      </div>
 
-      <div class="bento-grid">
-        <article class="bento-card bento-span-7">
-          <div class="card-meta">
-            <span class="mono-tag">PERMITTED STARTER REPOSITORIES</span>
-            <span class="mono-tag accent-text">SELECTED: PALLETS/CLICK</span>
-          </div>
-          <h3>Starter Repository Benchmark Comparison</h3>
-          <table class="spec-table">
+          <table class="ruled-table repo-table">
             <thead>
               <tr>
-                <th>Repository</th>
-                <th>Language &amp; Runner</th>
-                <th>Container Cycle</th>
-                <th>Architectural Fit</th>
+                <th>Repo</th>
+                <th>Runner</th>
+                <th>Cycle</th>
+                <th>Notes</th>
               </tr>
             </thead>
             <tbody>
-              <tr class="row-selected">
-                <td>
-                  <strong>pallets/click</strong>
-                  <span class="inline-badge">ACTIVE</span>
-                </td>
-                <td>Python 3.12 · <code>pytest</code></td>
-                <td>~12s suite</td>
-                <td>Zero compile step, strict <code>filterwarnings = ["error"]</code>, clean boundaries across <code>types</code>, <code>core</code>, and <code>termui</code>.</td>
+              <tr class="is-chosen">
+                <td><strong>pallets/click</strong></td>
+                <td><code>pytest</code></td>
+                <td>~12s</td>
+                <td>Selected. No build step, modular Python AST.</td>
               </tr>
               <tr>
                 <td>colinhacks/zod</td>
-                <td>TypeScript · <code>vitest</code></td>
-                <td>~35s build+test</td>
-                <td>Requires <code>pnpm build</code> compile pass; tasks lean heavily on type-level diagnostics.</td>
+                <td><code>vitest</code></td>
+                <td>~35s</td>
+                <td>Needs <code>pnpm build</code> + TS type checks.</td>
               </tr>
               <tr>
-                <td>open-source-parsers/jsoncpp</td>
-                <td>C++ · <code>CMake</code> / <code>ctest</code></td>
-                <td>~50s compile</td>
-                <td>Heavier Docker C++ toolchain rebuilds and narrower single-parser problem surface.</td>
+                <td>jsoncpp</td>
+                <td><code>ctest</code></td>
+                <td>~50s</td>
+                <td>CMake compile per run; narrower API surface.</td>
               </tr>
             </tbody>
           </table>
-        </article>
+        </div>
 
-        <article class="bento-card bento-span-5">
-          <div class="card-meta">
-            <span class="mono-tag">4-STAGE AUTOMATED FACTORY</span>
-            <span class="mono-tag">DETERMINISTIC + LLM HOOK</span>
+        <div class="col-variation">
+          <div class="variation-head">
+            <span class="mono-label">FIVE SUBSTANTIVELY DISTINCT AXES (CLICK ANY ROW TO INSPECT)</span>
           </div>
-          <h3>Pipeline Data Flow</h3>
-          <svg class="flow-svg" viewBox="0 0 460 106" fill="none" aria-hidden="true">
-            <line x1="58" y1="36" x2="402" y2="36" stroke="#D4D4D8" stroke-width="1.5" stroke-dasharray="3 3" />
-            <g>
-              <rect x="6" y="12" width="96" height="48" fill="#FAF9F6" stroke="#18181B" stroke-width="1.2" />
-              <text x="16" y="30" fill="#D9480F" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">01 PROBE</text>
-              <text x="16" y="47" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Git + AST</text>
-            </g>
-            <g>
-              <rect x="122" y="12" width="96" height="48" fill="#FAF9F6" stroke="#18181B" stroke-width="1.2" />
-              <text x="132" y="30" fill="#D9480F" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">02 PLAN</text>
-              <text x="132" y="47" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">5-Axis Spec</text>
-            </g>
-            <g>
-              <rect x="238" y="12" width="96" height="48" fill="#FAF9F6" stroke="#18181B" stroke-width="1.2" />
-              <text x="248" y="30" fill="#D9480F" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">03 EMIT</text>
-              <text x="248" y="47" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Harbor 0.25</text>
-            </g>
-            <g>
-              <rect x="354" y="12" width="100" height="48" fill="#EDF7F1" stroke="#1F6E43" stroke-width="1.2" />
-              <text x="364" y="30" fill="#1F6E43" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">04 GATE</text>
-              <text x="364" y="47" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Nop/Oracle</text>
-            </g>
-            <text x="6" y="88" fill="#52525B" font-family="JetBrains Mono, monospace" font-size="10">
-              Clean commit check → Subsystem isolation → LF Docker scripts → 15/15 mutants killed
-            </text>
-          </svg>
-
-          <ul class="compact-notes">
-            <li><strong>Zero leakage:</strong> <code>environment/Dockerfile</code> never copies <code>solution/</code> or <code>tests/</code>.</li>
-            <li><strong>LF-safe on Windows:</strong> Every <code>.sh</code> and <code>.patch</code> file is written with Unix line endings.</li>
-            <li><strong>Schema verified:</strong> All 5 <code>task.toml</code> files pass <code>harbor lint</code> with zero warnings.</li>
-          </ul>
-        </article>
-
-        <article class="bento-card bento-span-12">
-          <div class="card-meta">
-            <span class="mono-tag">5-AXIS SUBSTANTIVE VARIATION MAP</span>
-            <span class="mono-tag">NON-OVERLAPPING BEHAVIORAL RULES</span>
-          </div>
-          <div id="variation-strip" class="variation-strip"></div>
-        </article>
+          <div id="variation-list" class="variation-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- Section 02: Upgraded Package Inspector -->
-    <section id="inspector" class="section-block">
-      <div class="section-head">
-        <span class="section-index">02</span>
+    <!-- 02: Package Inspector Workbench -->
+    <section id="inspector" class="section-band">
+      <div class="band-header">
         <div>
-          <h2>Harbor v0.25.x Task Package Inspector</h2>
-          <p class="section-sub">
-            Browse every generated package. View rendered <code>instruction.md</code> prompts,
-            color-coded <code>solution.patch</code> diffs, <code>pytest</code> suites, and Harbor configs.
-          </p>
+          <span class="section-num">02 / PACKAGE INSPECTOR</span>
+          <h2 class="section-title">Harbor v0.25.x Task Folders</h2>
         </div>
+        <p class="band-note">
+          Every task directory keeps <code>instruction.md</code> free of solution hints, writes
+          Unix LF line endings for Docker, and pins <code>base_commit</code> in <code>task.toml</code>.
+        </p>
       </div>
 
-      <div class="inspector-shell">
-        <aside class="task-rail" id="task-rail" aria-label="Generated tasks list"></aside>
+      <div class="workbench">
+        <aside class="task-rail" id="task-rail" aria-label="Task selector"></aside>
 
-        <div class="task-workspace">
-          <div class="task-banner">
-            <div class="task-banner-main">
-              <div class="task-banner-meta">
-                <span id="active-task-index" class="mono-tag accent-text">01</span>
-                <span id="active-task-axis" class="mono-tag">—</span>
-                <span id="active-task-diff" class="mono-tag">—</span>
+        <div class="workspace">
+          <div class="workspace-head">
+            <div>
+              <div class="ws-meta">
+                <span id="active-task-index" class="mono-label accent-ink">01</span>
+                <span id="active-task-axis" class="mono-label">—</span>
+                <span id="active-task-diff" class="mono-label">—</span>
               </div>
-              <h3 id="active-task-title">Loading task...</h3>
-              <p id="active-task-summary" class="task-summary">—</p>
-              <div id="active-task-files-tags" class="target-files-row"></div>
+              <h3 id="active-task-title" class="ws-title">Loading…</h3>
+              <p id="active-task-summary" class="ws-summary">—</p>
+              <div id="active-task-files-tags" class="ws-files"></div>
             </div>
 
-            <div class="task-badges">
-              <div class="reward-chip chip-nop">
-                <span>NOP</span>
-                <strong id="active-nop-reward">—</strong>
+            <div class="ws-scores">
+              <div>
+                <span class="mono-label">NOP</span>
+                <strong id="active-nop-reward" class="score-fail">—</strong>
               </div>
-              <div class="reward-chip chip-oracle">
-                <span>ORACLE</span>
-                <strong id="active-oracle-reward">—</strong>
+              <div>
+                <span class="mono-label">ORACLE</span>
+                <strong id="active-oracle-reward" class="score-pass">—</strong>
               </div>
-              <div class="reward-chip">
-                <span>MUTANTS</span>
+              <div>
+                <span class="mono-label">MUTANTS</span>
                 <strong id="active-mutant-score">—</strong>
               </div>
             </div>
           </div>
 
-          <div class="task-cli-bar">
-            <span class="cmd-tag">HARBOR CHECK</span>
+          <div class="ws-cli">
+            <span class="mono-label accent-ink">DOCKER CHECK</span>
             <code id="active-harbor-cmd">—</code>
-            <button id="copy-harbor-cmd-btn" class="copy-mini" type="button">Copy</button>
+            <button id="copy-harbor-cmd-btn" class="copy-btn" type="button">Copy</button>
           </div>
 
           <div class="file-tabs" id="file-tabs" role="tablist"></div>
 
-          <div class="code-viewer-wrap">
-            <div class="code-viewer-bar">
-              <div class="viewer-path-group">
-                <span id="active-file-path" class="mono-val">instruction.md</span>
-                <span id="active-file-meta" class="mono-tag">—</span>
-              </div>
-              <div class="viewer-controls">
-                <div id="md-mode-toggle" class="segmented hidden">
-                  <button class="seg-btn is-active" data-md-mode="rendered" type="button">Rendered</button>
-                  <button class="seg-btn" data-md-mode="raw" type="button">Raw</button>
-                </div>
-                <button id="copy-file-btn" class="btn-ghost" type="button">Copy File</button>
-              </div>
+          <div class="editor-bar">
+            <div class="editor-file">
+              <span id="active-file-path" class="mono-val">instruction.md</span>
+              <span id="active-file-meta" class="mono-label">—</span>
             </div>
+            <div class="editor-actions">
+              <div id="md-mode-toggle" class="mode-switch hidden">
+                <button class="mode-btn is-active" data-md-mode="rendered" type="button">Readable</button>
+                <button class="mode-btn" data-md-mode="raw" type="button">Markdown</button>
+              </div>
+              <button id="copy-file-btn" class="copy-btn" type="button">Copy file</button>
+            </div>
+          </div>
 
-            <div id="code-viewer-body" class="code-viewer-body">
-              <div class="code-placeholder">Loading generated task package...</div>
-            </div>
+          <div id="code-viewer-body" class="editor-body">
+            <div class="editor-empty">Loading task contents…</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 03: Validation Matrix & Mutation Ledger -->
-    <section id="validation" class="section-block">
-      <div class="section-head">
-        <span class="section-index">03</span>
+    <!-- 03: Validation Matrix & Mutation Ledger -->
+    <section id="validation" class="section-band">
+      <div class="band-header">
         <div>
-          <h2>Validation Matrix &amp; Mutation Testing Ledger</h2>
-          <p class="section-sub">
-            Harbor grading logic: any regression failure forces <code>0.0</code>; all feature and
-            regression tests passing yield <code>1.0</code>. Expand any row to inspect captured
-            <code>pytest</code> output, and review the 15 deliberate code mutants below.
-          </p>
+          <span class="section-num">03 / VALIDATION &amp; MUTATION EVIDENCE</span>
+          <h2 class="section-title">Baseline vs. Oracle &amp; Mutant Kills</h2>
         </div>
+        <p class="band-note">
+          Regression failures force reward <code>0.0</code>. Each task also runs 3 deliberate bugs
+          (off-by-one limits, skipped guards, reversed layer priority) to prove tests actually catch broken code.
+        </p>
       </div>
 
-      <div class="matrix-card">
-        <table class="spec-table matrix-table">
+      <div class="table-wrap">
+        <table class="ruled-table matrix-table">
           <thead>
             <tr>
               <th>Task</th>
@@ -347,7 +271,7 @@
               <th>Feature Tests</th>
               <th>Regression Suites</th>
               <th>Mutants</th>
-              <th>Logs</th>
+              <th>Verifier Log</th>
             </tr>
           </thead>
           <tbody id="validation-tbody"></tbody>
@@ -357,72 +281,89 @@
       <div id="log-drawer" class="log-drawer hidden">
         <div class="log-drawer-head">
           <div>
-            <span class="mono-tag accent-text">CAPTURED VERIFIER OUTPUT</span>
+            <span class="mono-label accent-ink">CAPTURED PYTEST OUTPUT</span>
             <strong id="log-drawer-title" class="log-drawer-title">—</strong>
           </div>
-          <button id="close-log-drawer" class="btn-ghost" type="button">Close</button>
+          <button id="close-log-drawer" class="copy-btn" type="button">Close</button>
         </div>
         <div class="log-columns">
           <div class="log-pane">
-            <div class="log-pane-label">NOP PASS (EXPECTED FAILURE ON FEATURE TESTS)</div>
+            <div class="log-pane-label">NOP PASS (FEATURE TESTS FAIL · REGRESSIONS PASS)</div>
             <pre id="log-nop-pre"></pre>
           </div>
           <div class="log-pane">
-            <div class="log-pane-label">ORACLE PASS (EXPECTED 100% PASS)</div>
+            <div class="log-pane-label">ORACLE PASS (ALL FEATURE + REGRESSION TESTS PASS)</div>
             <pre id="log-oracle-pre"></pre>
           </div>
         </div>
       </div>
 
-      <div id="mutation-grid" class="mutation-grid"></div>
+      <div class="mutant-ledger-wrap">
+        <div class="mutant-ledger-head">
+          <span class="mono-label">DELIBERATE MUTATION BREAKDOWN (15 INJECTED FAULTS)</span>
+        </div>
+        <div id="mutation-ledger" class="mutant-ledger"></div>
+      </div>
     </section>
 
-    <!-- Section 04: Deliverables -->
-    <section id="deliverables" class="section-block">
-      <div class="section-head">
-        <span class="section-index">04</span>
+    <!-- 04: Deliverables (Two-column editorial index, not card grid) -->
+    <section id="deliverables" class="section-band last-band">
+      <div class="deliverables-split">
         <div>
-          <h2>Submission Deliverables</h2>
-          <p class="section-sub">
-            Complete artifact inventory structured for automated Docker judging and live walkthroughs.
+          <span class="section-num">04 / SUBMISSION INVENTORY</span>
+          <h2 class="section-title">Where everything lives in the repo</h2>
+          <p class="prose-muted">
+            Every hackathon requirement maps directly to a file or directory checked into
+            <code>main</code>. Clone the repo, run <code>python -m factory pipeline</code>, or
+            validate any package directly with <code>harbor lint</code> / <code>harbor run</code>.
           </p>
         </div>
-      </div>
 
-      <div class="deliverables-grid">
-        <div class="deliv-item">
-          <span class="deliv-num">01</span>
-          <h4>Runnable Source Code</h4>
-          <p><code>factory/</code> CLI package supporting <code>generate</code>, <code>validate</code>, <code>mutate</code>, <code>pipeline</code>, and <code>serve</code>.</p>
-        </div>
-        <div class="deliv-item">
-          <span class="deliv-num">02</span>
-          <h4>Sample Outputs</h4>
-          <p>Five Harbor <code>0.25.x</code> task folders under <code>generated_tasks/</code> pinned to commit <code>cf19179e…</code>.</p>
-        </div>
-        <div class="deliv-item">
-          <span class="deliv-num">03</span>
-          <h4>Validation Evidence</h4>
-          <p>Machine-readable <code>validation_report.json</code> and <code>mutation_report.json</code> with exact rewards.</p>
-        </div>
-        <div class="deliv-item">
-          <span class="deliv-num">04</span>
-          <h4>Technical Explanation</h4>
-          <p><code>docs/TECHNICAL_REPORT.md</code> covering repo rationale, variation axes, and real failure fixes.</p>
-        </div>
-        <div class="deliv-item">
-          <span class="deliv-num">05</span>
-          <h4>Harbor CLI Readiness</h4>
-          <p>All 5 packages pass <code>harbor lint</code> cleanly with LF-safe Linux container scripts.</p>
-        </div>
+        <ol class="deliverable-rows">
+          <li>
+            <span class="row-idx">01</span>
+            <div>
+              <strong>Pipeline Source Code</strong>
+              <p><code>factory/</code> — repo analyzer, 5-axis blueprints, Harbor emitter, worktree validator, mutator, and local web server.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-idx">02</span>
+            <div>
+              <strong>Five Harbor 0.25.x Packages</strong>
+              <p><code>generated_tasks/</code> — <code>instruction.md</code>, <code>solution/</code>, <code>tests/</code>, <code>environment/Dockerfile</code>, and validated <code>task.toml</code>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-idx">03</span>
+            <div>
+              <strong>Validation &amp; Mutation Logs</strong>
+              <p><code>validation_artifacts/validation_report.json</code> &amp; <code>mutation_report.json</code> recording 5/5 valid passes and 15/15 kills.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-idx">04</span>
+            <div>
+              <strong>Technical Write-Up</strong>
+              <p><code>docs/TECHNICAL_REPORT.md</code> — repo selection comparison, architecture decisions, and real bugs caught during testing.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-idx">05</span>
+            <div>
+              <strong>Automated Factory Checks</strong>
+              <p><code>tests/test_factory_pipeline.py</code> + clean <code>harbor lint</code> runs across all 5 packages.</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>Innodata AI Hackathon · Track 1 Coding Task Factory</span>
-      <span class="mono-val">pallets/click @ 8.5.1 · cf19179e8e · Harbor v0.25.x</span>
+      <span>Harsh Vardhan Maurya · Innodata AI Hackathon Track 1</span>
+      <span class="mono-val">pallets/click 8.5.1 · cf19179e8e · harbor 0.25.x</span>
     </div>
   </footer>
 

@@ -15,8 +15,8 @@
           "target_file": "src/click/types.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.25,
-          "summary": "1 failed, 3 passed in 0.12s"
+          "duration_sec": 2.33,
+          "summary": "1 failed, 3 passed in 0.76s"
         },
         {
           "mutant_id": "M02-allow-duplicate-units",
@@ -24,8 +24,8 @@
           "target_file": "src/click/types.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 5.25,
-          "summary": "1 failed, 3 passed in 1.31s"
+          "duration_sec": 4.79,
+          "summary": "1 failed, 3 passed in 0.09s"
         },
         {
           "mutant_id": "M03-open-bound-inclusive",
@@ -33,8 +33,8 @@
           "target_file": "src/click/types.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 2.48,
-          "summary": "1 failed, 3 passed in 0.10s"
+          "duration_sec": 1.11,
+          "summary": "1 failed, 3 passed in 0.08s"
         }
       ]
     },
@@ -49,7 +49,7 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.24,
+          "duration_sec": 6.43,
           "summary": "2 failed, 1 passed in 0.08s"
         },
         {
@@ -58,8 +58,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 6.56,
-          "summary": "1 failed, 2 passed in 0.44s"
+          "duration_sec": 1.24,
+          "summary": "1 failed, 2 passed in 0.12s"
         },
         {
           "mutant_id": "M03-allow-required-conflict",
@@ -67,8 +67,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.18,
-          "summary": "1 failed, 2 passed in 0.09s"
+          "duration_sec": 6.19,
+          "summary": "1 failed, 2 passed in 0.69s"
         }
       ]
     },
@@ -83,8 +83,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 5.67,
-          "summary": "1 failed, 1 passed in 1.15s"
+          "duration_sec": 1.93,
+          "summary": "1 failed, 1 passed in 0.06s"
         },
         {
           "mutant_id": "M02-skip-group-commands",
@@ -92,8 +92,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 2.05,
-          "summary": "1 failed, 1 passed in 0.08s"
+          "duration_sec": 1.42,
+          "summary": "1 failed, 1 passed in 0.06s"
         },
         {
           "mutant_id": "M03-unsafe-enum-json",
@@ -101,8 +101,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.76,
-          "summary": "1 failed, 1 passed in 0.32s"
+          "duration_sec": 5.67,
+          "summary": "1 failed, 1 passed in 0.07s"
         }
       ]
     },
@@ -117,8 +117,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 5.51,
-          "summary": "2 failed in 0.30s"
+          "duration_sec": 1.25,
+          "summary": "2 failed in 0.12s"
         },
         {
           "mutant_id": "M02-skip-unset-filter",
@@ -126,7 +126,7 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.07,
+          "duration_sec": 1.3,
           "summary": "1 failed, 1 passed in 0.07s"
         },
         {
@@ -135,8 +135,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.14,
-          "summary": "1 failed, 1 passed in 0.09s"
+          "duration_sec": 1.27,
+          "summary": "1 failed, 1 passed in 0.07s"
         }
       ]
     },
@@ -151,8 +151,8 @@
           "target_file": "src/click/termui.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 6.13,
-          "summary": "2 failed in 1.23s"
+          "duration_sec": 6.09,
+          "summary": "2 failed in 0.11s"
         },
         {
           "mutant_id": "M02-allow-zero-max-attempts",
@@ -160,8 +160,8 @@
           "target_file": "src/click/termui.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 1.16,
-          "summary": "1 failed, 1 passed in 0.09s"
+          "duration_sec": 1.42,
+          "summary": "1 failed, 1 passed in 0.10s"
         },
         {
           "mutant_id": "M03-drop-option-forwarding",
@@ -169,8 +169,8 @@
           "target_file": "src/click/core.py",
           "killed": true,
           "exit_code": 1,
-          "duration_sec": 6.19,
-          "summary": "1 failed, 1 passed in 1.18s"
+          "duration_sec": 1.17,
+          "summary": "1 failed, 1 passed in 0.07s"
         }
       ]
     }
