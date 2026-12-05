@@ -81,6 +81,16 @@ def build_state_payload() -> dict:
     }
 
 
+def export_static_data(output_path: Path | None = None) -> Path:
+    """Write static JSON snapshot into web/data.json for zero-backend hosting (e.g. Vercel)."""
+    target = output_path or (WEB_ROOT / "data.json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = build_state_payload()
+    with target.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(payload, indent=2) + "\n")
+    return target
+
+
 class WorkbenchHandler(BaseHTTPRequestHandler):
     """Serves static frontend assets and Task Factory control endpoints."""
 

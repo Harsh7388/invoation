@@ -1,5 +1,6 @@
 const state = {
   data: null,
+  liveBackend: false,
   activeTaskId: null,
   activeFile: "instruction.md",
   mdMode: "rendered",
@@ -49,13 +50,21 @@ async function loadState() {
     const res = await fetch("/api/state");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
+    state.liveBackend = true;
   } catch (_err) {
-    const [manifest, validation, mutation] = await Promise.all([
-      fetch("../generated_tasks/factory_manifest.json").then((r) => r.json()),
-      fetch("../validation_artifacts/validation_report.json").then((r) => r.json()),
-      fetch("../validation_artifacts/mutation_report.json").then((r) => r.json()),
-    ]);
-    state.data = { manifest, validation, mutation, task_files: {} };
+    state.liveBackend = false;
+    try {
+      const staticRes = await fetch("./data.json");
+      if (!staticRes.ok) throw new Error(`HTTP ${staticRes.status}`);
+      state.data = await staticRes.json();
+    } catch (_err2) {
+      const [manifest, validation, mutation] = await Promise.all([
+        fetch("../generated_tasks/factory_manifest.json").then((r) => r.json()),
+        fetch("../validation_artifacts/validation_report.json").then((r) => r.json()),
+        fetch("../validation_artifacts/mutation_report.json").then((r) => r.json()),
+      ]);
+      state.data = { manifest, validation, mutation, task_files: {} };
+    }
   }
 
   if (state.data?.manifest?.tasks?.length && !state.activeTaskId) {
@@ -512,6 +521,10 @@ document.getElementById("close-log-drawer").addEventListener("click", () => {
 });
 
 document.getElementById("run-pipeline-btn").addEventListener("click", async (e) => {
+  if (!state.liveBackend) {
+    showToast("Static host: run `python -m factory pipeline` locally to re-execute");
+    return;
+  }
   const btn = e.currentTarget;
   btn.disabled = true;
   btn.textContent = "Running…";

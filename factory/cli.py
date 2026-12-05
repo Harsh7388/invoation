@@ -16,7 +16,7 @@ from .config import (
 )
 from .generator import generate_all_tasks
 from .mutator import run_mutation_suite
-from .server import serve_workbench
+from .server import export_static_data, serve_workbench
 from .validator import validate_all_tasks
 
 
@@ -68,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
             expected_commit=args.commit,
             python_executable=py_exec,
         )
+        export_static_data()
         print(json.dumps(manifest, indent=2))
         return 0
 
@@ -79,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             python_executable=py_exec,
             run_full_regression=args.full_regression,
         )
+        export_static_data()
         print(json.dumps(report, indent=2))
         return 0 if report["all_valid"] else 1
 
@@ -89,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
             artifacts_dir=args.artifacts,
             python_executable=py_exec,
         )
+        export_static_data()
         print(json.dumps(report, indent=2))
         return 0 if report["kill_rate"] == 1.0 else 1
 
@@ -112,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             artifacts_dir=args.artifacts,
             python_executable=py_exec,
         )
+        export_static_data()
         combined = {
             "generated": len(manifest["tasks"]),
             "base_commit": manifest["base_commit"],
