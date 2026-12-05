@@ -1,0 +1,8 @@
+{
+  "task_id": "click-05-prompt-retry-guardrails",
+  "test_file": "tests/test_prompt_retry_guardrails.py",
+  "tests": [
+    "tests/test_prompt_retry_guardrails.py::test_prompt_max_attempts_and_retry_message",
+    "tests/test_prompt_retry_guardrails.py::test_prompt_confirmation_mismatch_and_confirm_limits"
+  ]
+}

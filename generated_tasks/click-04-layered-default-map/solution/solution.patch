@@ -1,0 +1,106 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -350,6 +350,7 @@
+         obj: t.Any | None = None,
+         auto_envvar_prefix: str | None = None,
+         default_map: cabc.MutableMapping[str, t.Any] | None = None,
++        default_map_layers: cabc.Sequence[cabc.Mapping[str, t.Any]] | None = None,
+         terminal_width: int | None = None,
+         max_content_width: int | None = None,
+         resilient_parsing: bool = False,
+@@ -388,6 +389,7 @@
+         self._meta = getattr(parent, "meta", {})
+ 
+         #: A dictionary (-like object) with defaults for parameters.
++        inherited_layers: list[cabc.Mapping[str, t.Any]] = []
+         if (
+             default_map is None
+             and info_name is not None
+@@ -395,8 +397,23 @@
+             and parent.default_map is not None
+         ):
+             default_map = parent.default_map.get(info_name)
++            wildcard = parent.default_map.get("*")
++            if isinstance(wildcard, cabc.Mapping):
++                inherited_layers.append(wildcard)
++
++        if default_map_layers is not None:
++            inherited_layers.extend(default_map_layers)
++        elif info_name is not None and parent is not None and parent.default_map_layers:
++            for layer in parent.default_map_layers:
++                sub_layer = layer.get(info_name)
++                if isinstance(sub_layer, cabc.Mapping):
++                    inherited_layers.append(sub_layer)
++                wildcard_layer = layer.get("*")
++                if isinstance(wildcard_layer, cabc.Mapping):
++                    inherited_layers.append(wildcard_layer)
+ 
+         self.default_map = default_map
++        self.default_map_layers: list[cabc.Mapping[str, t.Any]] = inherited_layers
+ 
+         #: This flag indicates if a subcommand is going to be executed. A
+         #: group callback can use this information to figure out if it's
+@@ -762,19 +779,25 @@
+             self.obj = rv = object_type()
+         return rv
+ 
++    def _iter_default_maps(self) -> cabc.Iterator[tuple[int, cabc.Mapping[str, t.Any]]]:
++        if self.default_map is not None:
++            yield 0, self.default_map
++        for idx, layer in enumerate(self.default_map_layers, start=1):
++            yield idx, layer
++
++    def lookup_default_source(self, name: str | None) -> tuple[t.Any, int | None]:
++        """Return ``(value, layer_index)`` for ``name`` across ``default_map`` and layers."""
++        if name is None:
++            return None, None
++        for idx, mapping in self._iter_default_maps():
++            if name in mapping and mapping[name] is not UNSET:
++                return mapping[name], idx
++        return None, None
++
+     def _default_map_has(self, name: str | None) -> bool:
+-        """Check if :attr:`default_map` contains a real value for ``name``.
+-
+-        Returns ``False`` when the key is absent, the map is ``None``,
+-        ``name`` is ``None``, or the stored value is the internal
+-        :data:`UNSET` sentinel.
+-        """
+-        return (
+-            name is not None
+-            and self.default_map is not None
+-            and name in self.default_map
+-            and self.default_map[name] is not UNSET
+-        )
++        """Check if :attr:`default_map` or :attr:`default_map_layers` contains a real value."""
++        _, idx = self.lookup_default_source(name)
++        return idx is not None
+ 
+     @t.overload
+     def lookup_default(
+@@ -787,21 +810,10 @@
+     ) -> t.Any | t.Callable[[], t.Any] | None: ...
+ 
+     def lookup_default(self, name: str, call: bool = True) -> t.Any | None:
+-        """Get the default for a parameter from :attr:`default_map`.
+-
+-        :param name: Name of the parameter.
+-        :param call: If the default is a callable, call it. Disable to
+-            return the callable instead.
+-
+-        .. versionchanged:: 8.0
+-            Added the ``call`` parameter.
+-        """
+-        if not self._default_map_has(name):
++        """Get the default for a parameter from :attr:`default_map` or :attr:`default_map_layers`."""
++        value, idx = self.lookup_default_source(name)
++        if idx is None:
+             return None
+-
+-        # Assert to make the type checker happy.
+-        assert self.default_map is not None
+-        value = self.default_map[name]
+ 
+         if call and callable(value):
+             return value()

@@ -1,0 +1,10 @@
+{
+  "task_id": "click-01-duration-param-type",
+  "test_file": "tests/test_duration_param_type.py",
+  "tests": [
+    "tests/test_duration_param_type.py::test_duration_parsing_compounds_and_units",
+    "tests/test_duration_param_type.py::test_duration_rejects_invalid_and_duplicate_units",
+    "tests/test_duration_param_type.py::test_duration_negative_guard_and_allow_negative",
+    "tests/test_duration_param_type.py::test_duration_bounds_open_closed_and_cli"
+  ]
+}

@@ -1,0 +1,116 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -842,6 +842,14 @@
+         """
+         return self.command.get_help(self)
+ 
++    def get_help_json(
++        self, *, include_hidden: bool = False, indent: int | None = 2
++    ) -> str:
++        """Return structured JSON help metadata for the current context command."""
++        return self.command.format_help_json(
++            self, include_hidden=include_hidden, indent=indent
++        )
++
+     def _make_sub_context(self, command: Command) -> Context:
+         """Create a new context of the same type as this context, but
+         for a new command.
+@@ -1230,6 +1238,74 @@
+         for param in self.get_params(ctx):
+             param.add_to_parser(parser, ctx)
+         return parser
++
++    @staticmethod
++    def _json_safe_value(value: t.Any) -> t.Any:
++        if value is UNSET or value is None:
++            return None
++        if isinstance(value, (bool, int, float, str)):
++            return value
++        if isinstance(value, enum.Enum):
++            return value.name
++        if isinstance(value, os.PathLike):
++            return os.fspath(value)
++        if callable(value):
++            return "(dynamic)"
++        if isinstance(value, (list, tuple, set)):
++            return [Command._json_safe_value(v) for v in value]
++        if isinstance(value, cabc.Mapping):
++            return {
++                str(k): Command._json_safe_value(v) for k, v in value.items()
++            }
++        return str(value)
++
++    def get_help_dict(
++        self, ctx: Context, *, include_hidden: bool = False
++    ) -> dict[str, t.Any]:
++        """Return a JSON-serializable help schema dictionary for this command."""
++        params_data: list[dict[str, t.Any]] = []
++        for param in self.get_params(ctx):
++            is_hidden = bool(getattr(param, "hidden", False))
++            if is_hidden and not include_hidden:
++                continue
++            info = param.to_info_dict()
++            params_data.append(
++                {
++                    "name": param.name,
++                    "param_type_name": param.param_type_name,
++                    "opts": list(param.opts),
++                    "secondary_opts": list(param.secondary_opts),
++                    "required": param.required,
++                    "multiple": param.multiple,
++                    "nargs": param.nargs,
++                    "is_flag": bool(info.get("is_flag", False)),
++                    "default": self._json_safe_value(info.get("default")),
++                    "envvar": self._json_safe_value(param.envvar),
++                    "help": inspect.cleandoc(param.help) if param.help else None,
++                    "hidden": is_hidden,
++                    "type": self._json_safe_value(param.type.to_info_dict()),
++                }
++            )
++
++        return {
++            "name": ctx.info_name or self.name,
++            "command_path": ctx.command_path,
++            "help": inspect.cleandoc(self.help) if self.help else None,
++            "deprecated": self._json_safe_value(self.deprecated),
++            "hidden": self.hidden,
++            "params": params_data,
++        }
++
++    def format_help_json(
++        self, ctx: Context, *, include_hidden: bool = False, indent: int | None = 2
++    ) -> str:
++        """Serialize :meth:`get_help_dict` to formatted JSON."""
++        import json
++
++        return json.dumps(
++            self.get_help_dict(ctx, include_hidden=include_hidden),
++            indent=indent,
++        )
+ 
+     def get_help(self, ctx: Context) -> str:
+         """Formats the help into a string and returns it.
+@@ -1781,6 +1857,22 @@
+                     raise RuntimeError(
+                         "A group in chain mode cannot have optional arguments."
+                     )
++
++    def get_help_dict(
++        self, ctx: Context, *, include_hidden: bool = False
++    ) -> dict[str, t.Any]:
++        data = super().get_help_dict(ctx, include_hidden=include_hidden)
++        commands_data: dict[str, t.Any] = {}
++        for sub_name in self.list_commands(ctx):
++            sub_cmd = self.get_command(ctx, sub_name)
++            if sub_cmd is None or (sub_cmd.hidden and not include_hidden):
++                continue
++            with Context(sub_cmd, info_name=sub_name, parent=ctx) as sub_ctx:
++                commands_data[sub_name] = sub_cmd.get_help_dict(
++                    sub_ctx, include_hidden=include_hidden
++                )
++        data["commands"] = commands_data
++        return data
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         info_dict = super().to_info_dict(ctx)

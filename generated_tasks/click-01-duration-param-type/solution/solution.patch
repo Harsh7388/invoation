@@ -1,0 +1,206 @@
+diff --git a/src/click/types.py b/src/click/types.py
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -6,9 +6,11 @@
+ import os
+ import stat
+ import sys
++import re
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -588,6 +590,156 @@
+ 
+     def __repr__(self) -> str:
+         return "DateTime"
++
++
++class DurationInfoDict(ParamTypeInfoDict):
++    min: str | None
++    max: str | None
++    min_open: bool
++    max_open: bool
++    allow_negative: bool
++
++
++class Duration(ParamType[timedelta]):
++    """Converts duration strings, numbers of seconds, or ``timedelta``
++    objects into ``datetime.timedelta`` values with optional range bounds.
++    """
++
++    name = "duration"
++    _TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|us|[wdhms])")
++    _UNIT_MAP: t.ClassVar[dict[str, str]] = {
++        "w": "weeks",
++        "d": "days",
++        "h": "hours",
++        "m": "minutes",
++        "s": "seconds",
++        "ms": "milliseconds",
++        "us": "microseconds",
++    }
++
++    min: timedelta | None
++    max: timedelta | None
++    min_open: bool
++    max_open: bool
++    allow_negative: bool
++
++    def __init__(
++        self,
++        min: timedelta | None = None,
++        max: timedelta | None = None,
++        min_open: bool = False,
++        max_open: bool = False,
++        allow_negative: bool = False,
++    ) -> None:
++        self.min = min
++        self.max = max
++        self.min_open = min_open
++        self.max_open = max_open
++        self.allow_negative = allow_negative
++
++    def to_info_dict(self) -> DurationInfoDict:
++        return {
++            "min": str(self.min) if self.min is not None else None,
++            "max": str(self.max) if self.max is not None else None,
++            "min_open": self.min_open,
++            "max_open": self.max_open,
++            "allow_negative": self.allow_negative,
++            **super().to_info_dict(),
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "DURATION"
++
++    def _describe_range(self) -> str:
++        if self.min is None and self.max is None:
++            return ""
++        if self.min is None:
++            op = "<" if self.max_open else "<="
++            return f"x {op} {self.max}"
++        if self.max is None:
++            op = ">" if self.min_open else ">="
++            return f"x {op} {self.min}"
++        left = "<" if self.min_open else "<="
++        right = "<" if self.max_open else "<="
++        return f"{self.min} {left} x {right} {self.max}"
++
++    def _parse_string(
++        self, raw: str, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        text = raw.strip().lower()
++        if not text:
++            self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++
++        sign = 1
++        if text[0] in ("+", "-"):
++            if text[0] == "-":
++                sign = -1
++            text = text[1:].strip()
++
++        compact = re.sub(r"\s+", "", text)
++        if not compact:
++            self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++
++        pos = 0
++        seen_units: set[str] = set()
++        kwargs: dict[str, float] = {}
++        for match in self._TOKEN_RE.finditer(compact):
++            if match.start() != pos:
++                self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++            num_str, unit = match.group(1), match.group(2)
++            if unit in seen_units:
++                self.fail(
++                    f"Duplicate unit {unit!r} in duration {raw!r}.", param, ctx
++                )
++            seen_units.add(unit)
++            kwargs[self._UNIT_MAP[unit]] = float(num_str)
++            pos = match.end()
++
++        if pos != len(compact) or not seen_units:
++            self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++
++        return timedelta(**kwargs) * sign
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        import operator
++
++        if isinstance(value, bool):
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        if isinstance(value, timedelta):
++            rv = value
++        elif isinstance(value, (int, float)):
++            rv = timedelta(seconds=float(value))
++        elif isinstance(value, str):
++            rv = self._parse_string(value, param, ctx)
++        else:
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++
++        if not self.allow_negative and rv < timedelta(0):
++            self.fail(
++                f"Duration {rv} cannot be negative.", param, ctx
++            )
++
++        lt_min = self.min is not None and (
++            operator.le if self.min_open else operator.lt
++        )(rv, self.min)
++        gt_max = self.max is not None and (
++            operator.ge if self.max_open else operator.gt
++        )(rv, self.max)
++
++        if lt_min or gt_max:
++            self.fail(
++                f"{rv} is not in the range {self._describe_range()}.",
++                param,
++                ctx,
++            )
++
++        return rv
++
++    def __repr__(self) -> str:
++        return "DURATION"
+ 
+ 
+ class _NumberParamTypeBase(
+@@ -1429,6 +1581,9 @@
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
++#: A duration parameter producing ``datetime.timedelta``.
++DURATION: t.Final[Duration] = Duration()
++
+ 
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,8 @@
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DURATION as DURATION
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -3489,7 +3489,7 @@
+                 extra["default"] = default_string
+ 
+         if (
+-            isinstance(self.type, types._NumberRangeBase)
++            isinstance(self.type, (types._NumberRangeBase, types.Duration))
+             # skip count with default range type
+             and not (self.count and self.type.min == 0 and self.type.max is None)
+         ):

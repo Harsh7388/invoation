@@ -1,0 +1,139 @@
+{
+  "repo": "pallets/click",
+  "tag": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "clean_checkout": true,
+  "llm_provider": "deterministic-ast",
+  "llm_model": "ast-blueprint-synthesizer",
+  "source_files_indexed": 17,
+  "test_files_discovered": 43,
+  "regression_tests_collected": 2459,
+  "tasks": [
+    {
+      "task_id": "click-01-duration-param-type",
+      "index": "01",
+      "title": "Duration Parameter Type & Bounds Algebra",
+      "variation_axis": "Parameter Type Parsing & Range Validation",
+      "subsystem": "click.types",
+      "difficulty": "medium",
+      "summary": "Introduce click.Duration / click.DURATION parsing compound timedelta strings with open/closed bounds and help-range integration.",
+      "target_files": [
+        "src/click/types.py",
+        "src/click/__init__.py",
+        "src/click/core.py"
+      ],
+      "test_filename": "tests/test_duration_param_type.py",
+      "fail_to_pass": [
+        "tests/test_duration_param_type.py::test_duration_parsing_compounds_and_units",
+        "tests/test_duration_param_type.py::test_duration_rejects_invalid_and_duplicate_units",
+        "tests/test_duration_param_type.py::test_duration_negative_guard_and_allow_negative",
+        "tests/test_duration_param_type.py::test_duration_bounds_open_closed_and_cli"
+      ],
+      "pass_to_pass_suites": [
+        "tests/test_types",
+        "tests/test_options.py"
+      ],
+      "harbor_schema_valid": true,
+      "synthesis_prompt_preview": "Repository: pallets/click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1)\nVariation Axis: Parameter Type Parsing & Range Validation\nTarget Subsystem: click.types\nIndexed Symbols: {\n  \"src/click/__init__.py\": [\n    \"__getattr__\"\n  ]\n}\n\nPropose one realistic new feature-deve",
+      "task_dir": "C:\\Users\\mhars\\OneDrive\\Desktop\\Invovation\\generated_tasks\\click-01-duration-param-type"
+    },
+    {
+      "task_id": "click-02-mutually-exclusive-groups",
+      "index": "02",
+      "title": "Mutually Exclusive Option Conflict Groups",
+      "variation_axis": "Cross-Parameter Constraint Graph & Parser Rules",
+      "subsystem": "click.core",
+      "difficulty": "medium-hard",
+      "summary": "Add conflict_group support to click.Option and enforce parameter-source-aware exclusivity in Command.parse_args.",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "test_filename": "tests/test_conflict_groups.py",
+      "fail_to_pass": [
+        "tests/test_conflict_groups.py::test_mutually_exclusive_cli_and_env_conflicts",
+        "tests/test_conflict_groups.py::test_conflict_group_ignores_defaults_and_repeated_same_option",
+        "tests/test_conflict_groups.py::test_conflict_group_help_validation_and_resilient_parsing"
+      ],
+      "pass_to_pass_suites": [
+        "tests/test_options.py",
+        "tests/test_parser.py"
+      ],
+      "harbor_schema_valid": true,
+      "synthesis_prompt_preview": "Repository: pallets/click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1)\nVariation Axis: Cross-Parameter Constraint Graph & Parser Rules\nTarget Subsystem: click.core\nIndexed Symbols: {\n  \"src/click/__init__.py\": [\n    \"__getattr__\"\n  ]\n}\n\nPropose one realistic new feature",
+      "task_dir": "C:\\Users\\mhars\\OneDrive\\Desktop\\Invovation\\generated_tasks\\click-02-mutually-exclusive-groups"
+    },
+    {
+      "task_id": "click-03-json-schema-help",
+      "index": "03",
+      "title": "Structured JSON Help & Group Introspection",
+      "variation_axis": "Structured CLI Introspection & Safe Serialization",
+      "subsystem": "click.core",
+      "difficulty": "medium",
+      "summary": "Add Command.get_help_dict, Command.format_help_json, Group recursive command traversal, and Context.get_help_json.",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "test_filename": "tests/test_json_help.py",
+      "fail_to_pass": [
+        "tests/test_json_help.py::test_json_help_handles_enums_paths_callables_and_hidden",
+        "tests/test_json_help.py::test_group_json_help_recursive_subcommands"
+      ],
+      "pass_to_pass_suites": [
+        "tests/test_formatting.py",
+        "tests/test_info_dict.py"
+      ],
+      "harbor_schema_valid": true,
+      "synthesis_prompt_preview": "Repository: pallets/click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1)\nVariation Axis: Structured CLI Introspection & Safe Serialization\nTarget Subsystem: click.core\nIndexed Symbols: {\n  \"src/click/__init__.py\": [\n    \"__getattr__\"\n  ]\n}\n\nPropose one realistic new featu",
+      "task_dir": "C:\\Users\\mhars\\OneDrive\\Desktop\\Invovation\\generated_tasks\\click-03-json-schema-help"
+    },
+    {
+      "task_id": "click-04-layered-default-map",
+      "index": "04",
+      "title": "Layered Default Maps & Wildcard Subcommand Inheritance",
+      "variation_axis": "Hierarchical Configuration & Context Resolution",
+      "subsystem": "click.core",
+      "difficulty": "medium-hard",
+      "summary": "Support ordered default_map_layers and '*' wildcard fallback inheritance across nested Group contexts.",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "test_filename": "tests/test_layered_default_map.py",
+      "fail_to_pass": [
+        "tests/test_layered_default_map.py::test_layered_default_map_precedence_and_sources",
+        "tests/test_layered_default_map.py::test_group_subcommand_inherits_wildcard_and_layers"
+      ],
+      "pass_to_pass_suites": [
+        "tests/test_defaults.py",
+        "tests/test_context.py"
+      ],
+      "harbor_schema_valid": true,
+      "synthesis_prompt_preview": "Repository: pallets/click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1)\nVariation Axis: Hierarchical Configuration & Context Resolution\nTarget Subsystem: click.core\nIndexed Symbols: {\n  \"src/click/__init__.py\": [\n    \"__getattr__\"\n  ]\n}\n\nPropose one realistic new feature",
+      "task_dir": "C:\\Users\\mhars\\OneDrive\\Desktop\\Invovation\\generated_tasks\\click-04-layered-default-map"
+    },
+    {
+      "task_id": "click-05-prompt-retry-guardrails",
+      "index": "05",
+      "title": "Bounded Prompt & Confirmation Retry Guardrails",
+      "variation_axis": "Interactive Terminal Input Guardrails & Option Forwarding",
+      "subsystem": "click.termui",
+      "difficulty": "medium",
+      "summary": "Add max_attempts and retry_message to click.prompt/confirm plus prompt_max_attempts forwarding on Option.",
+      "target_files": [
+        "src/click/termui.py",
+        "src/click/core.py"
+      ],
+      "test_filename": "tests/test_prompt_retry_guardrails.py",
+      "fail_to_pass": [
+        "tests/test_prompt_retry_guardrails.py::test_prompt_max_attempts_and_retry_message",
+        "tests/test_prompt_retry_guardrails.py::test_prompt_confirmation_mismatch_and_confirm_limits"
+      ],
+      "pass_to_pass_suites": [
+        "tests/test_termui.py",
+        "tests/test_options.py"
+      ],
+      "harbor_schema_valid": true,
+      "synthesis_prompt_preview": "Repository: pallets/click @ cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1)\nVariation Axis: Interactive Terminal Input Guardrails & Option Forwarding\nTarget Subsystem: click.termui\nIndexed Symbols: {\n  \"src/click/__init__.py\": [\n    \"__getattr__\"\n  ]\n}\n\nPropose one realistic",
+      "task_dir": "C:\\Users\\mhars\\OneDrive\\Desktop\\Invovation\\generated_tasks\\click-05-prompt-retry-guardrails"
+    }
+  ]
+}

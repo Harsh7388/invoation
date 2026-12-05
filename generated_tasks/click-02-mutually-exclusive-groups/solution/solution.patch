@@ -1,0 +1,82 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1374,6 +1374,28 @@
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            grouped: dict[str, list[Option]] = {}
++            for param in self.get_params(ctx):
++                if isinstance(param, Option) and param.conflict_group is not None:
++                    src = ctx.get_parameter_source(param.name) if param.name else None
++                    if src in (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT):
++                        grouped.setdefault(param.conflict_group, []).append(param)
++
++            for group_name, active in grouped.items():
++                if len(active) > 1:
++                    labels = [
++                        p.opts[0] if p.opts else (p.name or "<option>") for p in active
++                    ]
++                    if len(labels) == 2:
++                        ctx.fail(
++                            f"{labels[0]!r} is mutually exclusive with {labels[1]!r}."
++                        )
++                    joined = ", ".join(repr(lbl) for lbl in labels)
++                    ctx.fail(
++                        f"Options {joined} in conflict group {group_name!r} are mutually exclusive."
++                    )
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2979,6 +3001,7 @@
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    conflict_group: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3022,7 @@
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflict_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3077,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.conflict_group = conflict_group
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3191,6 +3216,8 @@
+             raise TypeError("Secondary flag is not valid for non-boolean flag.")
+         if self.is_bool_flag and self.hide_input and self.prompt is not None:
+             raise TypeError("'prompt' with 'hide_input' is not valid for boolean flag.")
++        if self.conflict_group is not None and self.required:
++            raise TypeError("'required' is not valid with 'conflict_group'.")
+         if self.count:
+             if self.multiple:
+                 raise TypeError("'count' is not valid with 'multiple'.")
+@@ -3216,6 +3243,7 @@
+             flag_value=self.flag_activation_value,
+             count=self.count,
+             hidden=self.hidden,
++            conflict_group=self.conflict_group,
+         )
+         return info_dict
+ 
+@@ -3411,6 +3439,8 @@
+             extra_items.append(_("default: {default}").format(default=extra["default"]))
+         if "range" in extra:
+             extra_items.append(extra["range"])
++        if self.conflict_group is not None:
++            extra_items.append(f"mutually exclusive: {self.conflict_group}")
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
+ 

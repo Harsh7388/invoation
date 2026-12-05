@@ -1,0 +1,29 @@
+schema_version = "1.4"
+
+[metadata]
+author_name = "Innodata Track 1 Task Factory"
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+task_id = "click-03-json-schema-help"
+variation_axis = "Structured CLI Introspection & Safe Serialization"
+subsystem = "click.core"
+difficulty = "medium"
+category = "feature-development"
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 300.0
+
+[metadata.harbor.lint]
+# Coding tasks verify the agent's edits inside /app, so shared verifier mode is intentional.
+ignore = ["shared-verifier"]
+
+[environment]
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

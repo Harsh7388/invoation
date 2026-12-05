@@ -1,0 +1,8 @@
+{
+  "task_id": "click-04-layered-default-map",
+  "test_file": "tests/test_layered_default_map.py",
+  "tests": [
+    "tests/test_layered_default_map.py::test_layered_default_map_precedence_and_sources",
+    "tests/test_layered_default_map.py::test_group_subcommand_inherits_wildcard_and_layers"
+  ]
+}

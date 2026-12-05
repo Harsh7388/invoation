@@ -1,0 +1,8 @@
+{
+  "task_id": "click-03-json-schema-help",
+  "test_file": "tests/test_json_help.py",
+  "tests": [
+    "tests/test_json_help.py::test_json_help_handles_enums_paths_callables_and_hidden",
+    "tests/test_json_help.py::test_group_json_help_recursive_subcommands"
+  ]
+}

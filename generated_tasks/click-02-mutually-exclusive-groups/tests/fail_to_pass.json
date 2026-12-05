@@ -1,0 +1,9 @@
+{
+  "task_id": "click-02-mutually-exclusive-groups",
+  "test_file": "tests/test_conflict_groups.py",
+  "tests": [
+    "tests/test_conflict_groups.py::test_mutually_exclusive_cli_and_env_conflicts",
+    "tests/test_conflict_groups.py::test_conflict_group_ignores_defaults_and_repeated_same_option",
+    "tests/test_conflict_groups.py::test_conflict_group_help_validation_and_resilient_parsing"
+  ]
+}

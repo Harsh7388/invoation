@@ -1,0 +1,189 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -147,6 +147,8 @@
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    retry_message: str | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +164,8 @@
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    retry_message: str | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +180,8 @@
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
++    retry_message: str | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -244,6 +250,9 @@
+                 echo(None, err=err)
+             raise Abort() from None
+ 
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("'max_attempts' must be at least 1.")
++
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+ 
+@@ -257,6 +266,7 @@
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    attempts = 0
+     while True:
+         while True:
+             value = prompt_func(prompt)
+@@ -271,8 +281,20 @@
+         try:
+             result = value_proc(value)
+         except UsageError as e:
++            attempts += 1
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            if max_attempts is not None and attempts >= max_attempts:
++                raise UsageError(
++                    f"Exceeded maximum prompt attempts ({max_attempts})."
++                ) from None
++            if retry_message is not None:
++                echo(
++                    retry_message.format(
++                        attempt=attempts, max_attempts=max_attempts
++                    ),
++                    err=err,
++                )
+             continue
+         if not confirmation_prompt:
+             return result
+@@ -283,7 +305,17 @@
+                 break
+         if value == value2:
+             return result
++        attempts += 1
+         echo(_("Error: The two entered values do not match."), err=err)
++        if max_attempts is not None and attempts >= max_attempts:
++            raise UsageError(
++                f"Exceeded maximum prompt attempts ({max_attempts})."
++            )
++        if retry_message is not None:
++            echo(
++                retry_message.format(attempt=attempts, max_attempts=max_attempts),
++                err=err,
++            )
+ 
+ 
+ def confirm(
+@@ -293,6 +325,8 @@
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_attempts: int | None = None,
++    retry_message: str | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -318,6 +352,9 @@
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    if max_attempts is not None and max_attempts < 1:
++        raise ValueError("'max_attempts' must be at least 1.")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+@@ -325,6 +362,7 @@
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
++    attempts = 0
+     while True:
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+@@ -337,7 +375,19 @@
+         elif default is not None and value == "":
+             rv = default
+         else:
++            attempts += 1
+             echo(_("Error: invalid input"), err=err)
++            if max_attempts is not None and attempts >= max_attempts:
++                raise UsageError(
++                    f"Exceeded maximum prompt attempts ({max_attempts})."
++                ) from None
++            if retry_message is not None:
++                echo(
++                    retry_message.format(
++                        attempt=attempts, max_attempts=max_attempts
++                    ),
++                    err=err,
++                )
+             continue
+         break
+     if abort and not rv:
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2965,6 +2965,7 @@
+     prompt: str | None
+     confirmation_prompt: bool | str
+     prompt_required: bool
++    prompt_max_attempts: int | None
+     hide_input: bool
+     hidden: bool
+ 
+@@ -2987,6 +2988,7 @@
+         prompt: bool | str = False,
+         confirmation_prompt: bool | str = False,
+         prompt_required: bool = True,
++        prompt_max_attempts: int | None = None,
+         hide_input: bool = False,
+         is_flag: bool | None = None,
+         flag_value: t.Any = UNSET,
+@@ -3025,6 +3027,7 @@
+         self.prompt = prompt_text
+         self.confirmation_prompt = confirmation_prompt
+         self.prompt_required = prompt_required
++        self.prompt_max_attempts = prompt_max_attempts
+         self.hide_input = hide_input
+         self.hidden = hidden
+ 
+@@ -3185,6 +3188,8 @@
+             return
+         if deprecated and prompt:
+             raise ValueError("`deprecated` options cannot use `prompt`.")
++        if self.prompt_max_attempts is not None and self.prompt_max_attempts < 1:
++            raise ValueError("'prompt_max_attempts' must be at least 1.")
+         if self.nargs == -1:
+             raise TypeError("nargs=-1 is not supported for options.")
+         if not self.is_bool_flag and self.secondary_opts:
+@@ -3531,13 +3536,17 @@
+             # get [Y/n] or [y/N] depending on the truthy value of the default.
+             else:
+                 default = bool(default)
+-            return confirm(self.prompt, default)
++            return confirm(
++                self.prompt, default, max_attempts=self.prompt_max_attempts
++            )
+ 
+         # If show_default is given, provide this to `prompt` as well,
+         # otherwise we use `prompt`'s default behavior
+         prompt_kwargs: t.Any = {}
+         if self.show_default is not None:
+             prompt_kwargs["show_default"] = self.show_default
++        if self.prompt_max_attempts is not None:
++            prompt_kwargs["max_attempts"] = self.prompt_max_attempts
+ 
+         return prompt(
+             self.prompt,

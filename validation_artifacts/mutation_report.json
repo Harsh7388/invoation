@@ -1,0 +1,178 @@
+{
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "total_mutants": 15,
+  "total_killed": 15,
+  "kill_rate": 1.0,
+  "tasks": [
+    {
+      "task_id": "click-01-duration-param-type",
+      "mutants_total": 3,
+      "mutants_killed": 3,
+      "outcomes": [
+        {
+          "mutant_id": "M01-skip-negative-guard",
+          "description": "Disable allow_negative rejection check",
+          "target_file": "src/click/types.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.25,
+          "summary": "1 failed, 3 passed in 0.12s"
+        },
+        {
+          "mutant_id": "M02-allow-duplicate-units",
+          "description": "Allow duplicate duration units like 1h2h",
+          "target_file": "src/click/types.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 5.25,
+          "summary": "1 failed, 3 passed in 1.31s"
+        },
+        {
+          "mutant_id": "M03-open-bound-inclusive",
+          "description": "Ignore min_open exclusive boundary",
+          "target_file": "src/click/types.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 2.48,
+          "summary": "1 failed, 3 passed in 0.10s"
+        }
+      ]
+    },
+    {
+      "task_id": "click-02-mutually-exclusive-groups",
+      "mutants_total": 3,
+      "mutants_killed": 3,
+      "outcomes": [
+        {
+          "mutant_id": "M01-conflict-on-default",
+          "description": "Count DEFAULT parameter sources as active conflicts",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.24,
+          "summary": "2 failed, 1 passed in 0.08s"
+        },
+        {
+          "mutant_id": "M02-skip-resilient-guard",
+          "description": "Enforce conflict checks even under resilient_parsing",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 6.56,
+          "summary": "1 failed, 2 passed in 0.44s"
+        },
+        {
+          "mutant_id": "M03-allow-required-conflict",
+          "description": "Skip TypeError when required=True is paired with conflict_group",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.18,
+          "summary": "1 failed, 2 passed in 0.09s"
+        }
+      ]
+    },
+    {
+      "task_id": "click-03-json-schema-help",
+      "mutants_total": 3,
+      "mutants_killed": 3,
+      "outcomes": [
+        {
+          "mutant_id": "M01-leak-hidden-params",
+          "description": "Include hidden parameters even when include_hidden=False",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 5.67,
+          "summary": "1 failed, 1 passed in 1.15s"
+        },
+        {
+          "mutant_id": "M02-skip-group-commands",
+          "description": "Skip hidden check on Group subcommands",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 2.05,
+          "summary": "1 failed, 1 passed in 0.08s"
+        },
+        {
+          "mutant_id": "M03-unsafe-enum-json",
+          "description": "Do not convert Enum values in _json_safe_value",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.76,
+          "summary": "1 failed, 1 passed in 0.32s"
+        }
+      ]
+    },
+    {
+      "task_id": "click-04-layered-default-map",
+      "mutants_total": 3,
+      "mutants_killed": 3,
+      "outcomes": [
+        {
+          "mutant_id": "M01-reverse-layer-order",
+          "description": "Iterate layers in reverse order breaking precedence",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 5.51,
+          "summary": "2 failed in 0.30s"
+        },
+        {
+          "mutant_id": "M02-skip-unset-filter",
+          "description": "Return UNSET sentinel directly instead of falling through",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.07,
+          "summary": "1 failed, 1 passed in 0.07s"
+        },
+        {
+          "mutant_id": "M03-drop-wildcard-inheritance",
+          "description": "Ignore parent default_map '*' wildcard inheritance",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.14,
+          "summary": "1 failed, 1 passed in 0.09s"
+        }
+      ]
+    },
+    {
+      "task_id": "click-05-prompt-retry-guardrails",
+      "mutants_total": 3,
+      "mutants_killed": 3,
+      "outcomes": [
+        {
+          "mutant_id": "M01-ignore-max-attempts-prompt",
+          "description": "Off-by-one > instead of >= on prompt max_attempts",
+          "target_file": "src/click/termui.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 6.13,
+          "summary": "2 failed in 1.23s"
+        },
+        {
+          "mutant_id": "M02-allow-zero-max-attempts",
+          "description": "Allow invalid max_attempts=0 without raising ValueError",
+          "target_file": "src/click/termui.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 1.16,
+          "summary": "1 failed, 1 passed in 0.09s"
+        },
+        {
+          "mutant_id": "M03-drop-option-forwarding",
+          "description": "Do not forward prompt_max_attempts from Option.prompt_for_value",
+          "target_file": "src/click/core.py",
+          "killed": true,
+          "exit_code": 1,
+          "duration_sec": 6.19,
+          "summary": "1 failed, 1 passed in 1.18s"
+        }
+      ]
+    }
+  ]
+}

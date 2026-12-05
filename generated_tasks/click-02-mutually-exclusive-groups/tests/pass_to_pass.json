@@ -1,0 +1,35 @@
+{
+  "task_id": "click-02-mutually-exclusive-groups",
+  "suites": [
+    "tests/test_options.py",
+    "tests/test_parser.py"
+  ],
+  "total_repo_tests_discovered": 2459,
+  "sample_nodeids": [
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+    "tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+    "tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+    "tests/test_arguments.py::test_nargs_star",
+    "tests/test_arguments.py::test_nargs_tup",
+    "tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+    "tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+    "tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+    "tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+    "tests/test_arguments.py::test_nargs_mismatch_with_tuple_type",
+    "tests/test_arguments.py::test_nargs_err",
+    "tests/test_arguments.py::test_bytes_args",
+    "tests/test_arguments.py::test_file_args",
+    "tests/test_arguments.py::test_path_allow_dash",
+    "tests/test_arguments.py::test_file_atomics",
+    "tests/test_arguments.py::test_stdout_default",
+    "tests/test_arguments.py::test_nargs_envvar[2--None]",
+    "tests/test_arguments.py::test_nargs_envvar[2-a-Takes 2 values but 1 was given.]",
+    "tests/test_arguments.py::test_nargs_envvar[2-a b-expect2]",
+    "tests/test_arguments.py::test_nargs_envvar[2-a b c-Takes 2 values but 3 were given.]"
+  ]
+}
