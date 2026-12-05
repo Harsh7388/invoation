@@ -128,6 +128,15 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/run-pipeline":
+            if not (DEFAULT_REPO_DIR / ".git").exists():
+                self._send_json(
+                    {
+                        "ok": False,
+                        "error": "repos/click is not present in this hosted container; showing verified artifacts.",
+                    },
+                    status=HTTPStatus.BAD_REQUEST,
+                )
+                return
             py_exec = resolve_python_executable()
             manifest = generate_all_tasks(
                 repo_path=DEFAULT_REPO_DIR,

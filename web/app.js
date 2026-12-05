@@ -535,7 +535,8 @@ document.getElementById("run-pipeline-btn").addEventListener("click", async (e) 
       await loadState();
       showToast("Verified: 5/5 valid · 15/15 mutants killed");
     } else {
-      showToast("Pipeline returned an error");
+      const errData = await res.json().catch(() => ({}));
+      showToast(errData.error || "Pipeline returned an error");
     }
   } finally {
     btn.disabled = false;
